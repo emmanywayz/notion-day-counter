@@ -20,11 +20,10 @@ body{background:var(--bg);color:var(--ink);font:600 15px/1.3 Nunito,ui-rounded,s
 .w{display:flex;align-items:center;gap:14px;width:100%}
 .tile{flex:none;width:64px;height:64px;border-radius:10px;background:var(--car);background-size:cover;background-position:center;color:var(--cream);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 2px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
 .tile b{font:900 34px/1 Nunito,ui-rounded,system-ui,sans-serif;letter-spacing:-.02em}
-.tile.off:not(.photo){background:var(--dot);color:var(--car);box-shadow:none}
+.tile.off{color:var(--car)}
+.tile.off:not(.photo){background:var(--dot);box-shadow:none}
 .tile.photo{box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
 .tile.photo{background-color:var(--bg)}
-.tile.photo b{color:#ffffff}
-.tile.photo.bright b{color:#37352f}
 .t{display:flex;flex-direction:column;gap:3px}
 .k{font-weight:800;font-size:17px;color:var(--car2)}
 .d{color:var(--car2);opacity:.8;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -136,7 +135,6 @@ body{justify-content:center;padding:4vmin}
     VARS.forEach((v, i) => document.documentElement.style.setProperty(v, t[i]));
     document.querySelectorAll(".sw").forEach(b => b.classList.toggle("cur", b.dataset.c === color));
     document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("cur", b.dataset.m === mode));
-    if (typeof shade === "function") shade();
   };
   if (mq) (mq.addEventListener ? mq.addEventListener("change", () => applyColor(color)) : mq.addListener(() => applyColor(color)));
   $("seg").addEventListener("click", e => {
@@ -149,31 +147,9 @@ body{justify-content:center;padding:4vmin}
     const b = e.target.closest(".sw"); if (!b) return;
     applyColor(b.dataset.c); store.set("sd-theme", b.dataset.c);
   });
-  // number colour on a photo: dark on a bright picture, white on a dark one.
-  // transparent parts show the page colour (white in light mode), so they count as that colour.
-  var photoUrl = null;
-  function shade() {
-    if (!photoUrl) return;
-    const img = new Image();
-    img.onload = () => {
-      const n = 24, c = document.createElement("canvas"); c.width = c.height = n;
-      const g = c.getContext("2d");
-      g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#ffffff";
-      g.fillRect(0, 0, n, n);
-      g.drawImage(img, 0, 0, n, n);
-      const px = g.getImageData(n / 4, n / 4, n / 2, n / 2).data;
-      let sum = 0;
-      for (let i = 0; i < px.length; i += 4) sum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
-      $("tile").classList.toggle("bright", sum / (px.length / 4) > 150);
-    };
-    img.src = photoUrl;
-  }
   const applyPhoto = url => {
-    photoUrl = url || null;
     $("tile").classList.toggle("photo", !!url);
-    $("tile").classList.remove("bright");
     $("tile").style.backgroundImage = url ? 'url("' + url + '")' : "";
-    shade();
   };
   applyPhoto(store.get("sd-photo") || BUILT_IN);
   $("gear").addEventListener("click", () => $("set").classList.add("open"));

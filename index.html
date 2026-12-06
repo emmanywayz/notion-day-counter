@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>today</title>
+<style>
+/* VOICE everyday, small and calm
+   IDEA a pudding sticker on the timetable: the cycle day is the thing
+   PICTURE a big day number on a square tile (theme colour or the person's photo), a Mon-Fri bar of cycle days
+   COLOUR Notion's own palette: a theme is a Notion colour (callout background + text colour), light and dark
+   TYPE Nunito 900 for the number, Nunito 600/800 for text
+   LAYOUT one row: tile left, label and dots right */
+:root{color-scheme:light;--bg:#ffffff;--ink:#37352f;--soft:#787774;--car:#cb912f;--car2:#cb912f;--cream:#ffffff;--dot:#fbf3db}
+:root.dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:600 15px/1.3 Nunito,ui-rounded,system-ui,sans-serif;display:flex;align-items:center;padding:10px 14px;overflow:hidden;transition:background-color .2s,color .2s}
+.w{display:flex;align-items:center;gap:14px;width:100%}
+.tile{flex:none;width:64px;height:64px;border-radius:10px;background:var(--car);background-size:cover;background-position:center;color:var(--cream);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 2px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
+.tile b{font:900 34px/1 Nunito,ui-rounded,system-ui,sans-serif;letter-spacing:-.02em}
+.tile.off:not(.photo){background:var(--dot);color:var(--car);box-shadow:none}
+.tile.photo{box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
+.tile.photo{background-color:var(--bg)}
+.tile.photo b{color:#ffffff}
+.tile.photo.bright b{color:#37352f}
+.t{display:flex;flex-direction:column;gap:3px}
+.k{font-weight:800;font-size:17px;color:var(--car2)}
+.d{color:var(--car2);opacity:.8;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:4px;margin-top:4px}
+.dots i{display:flex;flex-direction:column;align-items:center;width:30px;padding:2px 0 3px;border-radius:7px;background:var(--dot);color:var(--car2);font:800 12px/1.1 Nunito,system-ui,sans-serif;font-style:normal}
+.dots i small{font:700 9px/1.2 Nunito,system-ui,sans-serif;opacity:.75}
+.dots i.no{background:transparent;box-shadow:inset 0 0 0 1px var(--dot);color:var(--soft)}
+.dots i.on,.dots i.nx{background:var(--car);color:var(--cream)}
+.dots i.on small,.dots i.nx small{opacity:.9}
+.gear{position:fixed;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--soft);font-size:15px;line-height:26px;cursor:pointer;opacity:0;transition:opacity .2s}
+body:hover .gear,.gear:focus-visible{opacity:1}
+.set{position:fixed;inset:6px;border-radius:12px;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 10px;display:none;flex-direction:column;justify-content:center;gap:7px;font-size:12px}
+.set.open{display:flex}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw.cur{border-color:var(--ink)}
+.btn{font:800 12px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--dot);border:0;border-radius:8px;padding:5px 9px;cursor:pointer}
+.seg{display:flex;margin-left:auto;background:var(--dot);border-radius:8px;padding:2px}
+.seg button{font:800 11px Nunito,system-ui,sans-serif;color:var(--soft);background:transparent;border:0;border-radius:6px;padding:3px 7px;cursor:pointer}
+.seg button.cur{background:var(--bg);color:var(--ink)}
+.x{margin-left:auto}
+@media(max-width:230px){.dots{display:none}.tile{width:52px;height:52px}.tile b{font-size:28px}}
+/* wide box taller than a strip: grow everything with the height */
+@media (min-aspect-ratio:2/1) and (min-height:110px){
+body{padding:7vh 5vh}
+.w{gap:6vh}
+.tile{width:86vh;height:86vh;border-radius:14vh}
+.tile b{font-size:48vh}
+.t{gap:2vh}
+.k{font-size:clamp(17px,19vh,48px)}
+.d{font-size:clamp(13px,11vh,28px)}
+.dots{gap:2.4vh;margin-top:2.5vh}
+.dots i{width:clamp(30px,22vh,64px);padding:1.6vh 0 2.4vh;border-radius:5vh;font-size:clamp(12px,11vh,28px)}
+.dots i small{font-size:clamp(9px,6.5vh,17px)}
+}
+/* tall box: stack and grow to fill it */
+@media (max-aspect-ratio:2/1) and (min-height:170px){
+body{justify-content:center;padding:4vmin}
+.w{flex-direction:column;justify-content:center;gap:4vmin;text-align:center}
+.t{align-items:center;gap:1vmin}
+.tile{width:36vmin;height:36vmin;border-radius:6vmin}
+.tile b{font-size:19vmin}
+.k{font-size:clamp(17px,5.5vmin,34px)}
+.d{font-size:clamp(13px,3.6vmin,20px)}
+.dots{gap:1.4vmin;margin-top:1.5vmin}
+.dots i{width:clamp(30px,10vmin,60px);padding:1vmin 0 1.3vmin;border-radius:2.2vmin;font-size:clamp(12px,4.2vmin,24px)}
+.dots i small{font-size:clamp(9px,2.8vmin,15px)}
+}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="tile" id="tile"><b id="num">–</b></div>
+  <div class="t">
+    <div class="k" id="k">School day</div>
+    <div class="d" id="d"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+<button class="gear" id="gear" title="Customize" aria-label="Customize">⚙︎</button>
+<div class="set" id="set">
+  <div class="row"><span id="sws" class="row"></span>
+    <div class="seg" id="seg"><button data-m="auto">Auto</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div></div>
+  <div class="row">
+    <label class="btn" for="pic">Choose picture</label><input type="file" id="pic" accept="image/*" hidden>
+    <button class="btn" id="nopic">Remove picture</button>
+    <button class="btn x" id="done">Done</button>
+  </div>
+</div>
+<script>
+{
+  const START = [2026, 12, 7], START_DAY = 2, LAST = [2027, 6, 29];
+  const CLOSED = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-02-12","2027-02-15","2027-03-22","2027-03-23","2027-03-24","2027-03-25","2027-03-26","2027-03-29","2027-03-30","2027-03-31","2027-04-01","2027-04-02","2027-05-24"];
+  const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const isSchool = d => d.getDay() > 0 && d.getDay() < 6 && !CLOSED.includes(key(d));
+  const mk = a => new Date(a[0], a[1] - 1, a[2]);
+  const start = mk(START), last = mk(LAST);
+  const cycleOn = target => {
+    let n = 0;
+    for (let d = new Date(start); d <= target; d.setDate(d.getDate() + 1)) if (isSchool(d)) n++;
+    return ((START_DAY - 1 + n - 1) % 6) + 1;
+  };
+  const fmt = d => d.toLocaleDateString("en-US", { weekday: "short" }) + " " + d.toLocaleDateString("en-US", { month: "short" }) + " " + d.getDate();
+  const $ = id => document.getElementById(id);
+
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const BUILT_IN = "";
+  // Notion colours. light, then dark: bg (Notion page, so it sits in the page like the other cards), ink, soft (Notion text + gray), car/car2 (Notion text colour), cream, dot (Notion background colour, for chips and the off-day tile)
+  const THEMES = {
+    yellow: [["#ffffff","#37352f","#787774","#cb912f","#cb912f","#ffffff","#fbf3db"], ["#191919","#d4d4d4","#9b9b9b","#ca9849","#ca9849","#ffffff","#564328"]],
+    orange: [["#ffffff","#37352f","#787774","#d9730d","#d9730d","#ffffff","#fbecdd"], ["#191919","#d4d4d4","#9b9b9b","#c77d48","#c77d48","#ffffff","#5c3b23"]],
+    red: [["#ffffff","#37352f","#787774","#d44c47","#d44c47","#ffffff","#fdebec"], ["#191919","#d4d4d4","#9b9b9b","#df5452","#df5452","#ffffff","#522e2a"]],
+    pink: [["#ffffff","#37352f","#787774","#c14c8a","#c14c8a","#ffffff","#f9eef3"], ["#191919","#d4d4d4","#9b9b9b","#d15796","#d15796","#ffffff","#4e2c3c"]],
+    purple: [["#ffffff","#37352f","#787774","#9065b0","#9065b0","#ffffff","#f6f3f9"], ["#191919","#d4d4d4","#9b9b9b","#9d68d3","#9d68d3","#ffffff","#3c2d49"]],
+    blue: [["#ffffff","#37352f","#787774","#337ea9","#337ea9","#ffffff","#e7f3f8"], ["#191919","#d4d4d4","#9b9b9b","#379ad3","#379ad3","#ffffff","#143a4e"]],
+    green: [["#ffffff","#37352f","#787774","#448361","#448361","#ffffff","#edf3ec"], ["#191919","#d4d4d4","#9b9b9b","#529e72","#529e72","#ffffff","#243d30"]],
+    brown: [["#ffffff","#37352f","#787774","#9f6b53","#9f6b53","#ffffff","#f4eeee"], ["#191919","#d4d4d4","#9b9b9b","#ba856f","#ba856f","#ffffff","#4a3228"]],
+    gray: [["#ffffff","#37352f","#787774","#787774","#787774","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#9b9b9b","#9b9b9b","#ffffff","#2f2f2f"]],
+    plain: [["#ffffff","#37352f","#787774","#37352f","#37352f","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#d4d4d4","#d4d4d4","#191919","#2f2f2f"]]
+  };
+  const VARS = ["--bg","--ink","--soft","--car","--car2","--cream","--dot"];
+  const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  let mode = store.get("sd-mode") || "auto", color = store.get("sd-theme") || "yellow";
+  const isDark = () => mode === "dark" || (mode === "auto" && !!(mq && mq.matches));
+  const applyColor = name => {
+    color = THEMES[name] ? name : "yellow";
+    const dk = isDark(), t = THEMES[color][dk ? 1 : 0];
+    document.documentElement.classList.toggle("dark", dk);
+    VARS.forEach((v, i) => document.documentElement.style.setProperty(v, t[i]));
+    document.querySelectorAll(".sw").forEach(b => b.classList.toggle("cur", b.dataset.c === color));
+    document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("cur", b.dataset.m === mode));
+    if (typeof shade === "function") shade();
+  };
+  if (mq) (mq.addEventListener ? mq.addEventListener("change", () => applyColor(color)) : mq.addListener(() => applyColor(color)));
+  $("seg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    mode = b.dataset.m; store.set("sd-mode", mode); applyColor(color);
+  });
+  $("sws").innerHTML = Object.keys(THEMES).map(n => '<button class="sw" data-c="' + n + '" title="' + n + '" style="background:linear-gradient(135deg,' + THEMES[n][0][6] + ' 50%,' + THEMES[n][0][3] + ' 50%)"></button>').join("");
+  applyColor(color);
+  $("sws").addEventListener("click", e => {
+    const b = e.target.closest(".sw"); if (!b) return;
+    applyColor(b.dataset.c); store.set("sd-theme", b.dataset.c);
+  });
+  // number colour on a photo: dark on a bright picture, white on a dark one.
+  // transparent parts show the page colour (white in light mode), so they count as that colour.
+  var photoUrl = null;
+  function shade() {
+    if (!photoUrl) return;
+    const img = new Image();
+    img.onload = () => {
+      const n = 24, c = document.createElement("canvas"); c.width = c.height = n;
+      const g = c.getContext("2d");
+      g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#ffffff";
+      g.fillRect(0, 0, n, n);
+      g.drawImage(img, 0, 0, n, n);
+      const px = g.getImageData(n / 4, n / 4, n / 2, n / 2).data;
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4) sum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+      $("tile").classList.toggle("bright", sum / (px.length / 4) > 150);
+    };
+    img.src = photoUrl;
+  }
+  const applyPhoto = url => {
+    photoUrl = url || null;
+    $("tile").classList.toggle("photo", !!url);
+    $("tile").classList.remove("bright");
+    $("tile").style.backgroundImage = url ? 'url("' + url + '")' : "";
+    shade();
+  };
+  applyPhoto(store.get("sd-photo") || BUILT_IN);
+  $("gear").addEventListener("click", () => $("set").classList.add("open"));
+  $("done").addEventListener("click", () => $("set").classList.remove("open"));
+  $("nopic").addEventListener("click", () => { applyPhoto(null); store.set("sd-photo", null); });
+  $("pic").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), out = 240;
+      const c = document.createElement("canvas"); c.width = c.height = out;
+      const g = c.getContext("2d");
+      g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+      // keep see-through pictures see-through (png); everything else stays a small jpeg
+      const a = g.getImageData(0, 0, out, out).data;
+      let clear = false;
+      for (let i = 3; i < a.length; i += 4) if (a[i] < 250) { clear = true; break; }
+      const url = clear ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.85);
+      applyPhoto(url); store.set("sd-photo", url);
+      URL.revokeObjectURL(img.src);
+      $("set").classList.remove("open");
+    };
+    img.src = URL.createObjectURL(f);
+  });
+
+  const render = () => {
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let day = null, label, sub = "", off = false, focus = today;
+    if (today > last) {
+      label = "Summer"; sub = "No school until fall"; off = true; focus = last;
+    } else if (today >= start && isSchool(today)) {
+      day = cycleOn(today); label = "Today is Day " + day; sub = fmt(today);
+    } else {
+      const nx = new Date(today < start ? start : today);
+      if (today >= start) nx.setDate(nx.getDate() + 1);
+      while (!isSchool(nx)) nx.setDate(nx.getDate() + 1);
+      day = cycleOn(nx); off = true; focus = nx;
+      label = "Next: Day " + day + " on " + fmt(nx); sub = "No school today";
+    }
+    $("num").textContent = day ?? "☀";
+    $("tile").classList.toggle("off", off);
+    $("k").textContent = label;
+    $("d").textContent = sub; $("d").hidden = !sub;
+    const mon = new Date(focus);
+    mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    $("dots").innerHTML = ["M", "T", "W", "T", "F"].map((w, i) => {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const school = isSchool(d) && d >= start && d <= last;
+      const same = key(d) === key(focus);
+      const cls = !school ? "no" : same ? (off ? "nx" : "on") : "";
+      return '<i class="' + cls + '"><small>' + w + "</small>" + (school ? cycleOn(d) : "–") + "</i>";
+    }).join("");
+  };
+  render();
+  const tick = setInterval(render, 60 * 1000);
+}
+</script>
+</body>
+</html>

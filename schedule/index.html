@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>schedule</title>
+<style>
+/* The 6-day timetable as rounded buttons, in the same colours as the day counter.
+   Today's column is filled in; a class with a link opens it in a new tab. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#37352f;--soft:#787774;--car:#cb912f;--cream:#ffffff;--dot:#fbf3db;--line:rgba(55,53,47,.16)}
+:root.dark{color-scheme:dark;--line:rgba(255,255,255,.094)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:700 13px/1.2 Nunito,ui-rounded,system-ui,sans-serif;padding:8px 10px;overflow:hidden}
+.g{display:grid;grid-template-columns:44px repeat(6,1fr);grid-auto-rows:1fr;gap:5px;height:100%}
+.h{display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--soft);border-radius:8px}
+.h.now{background:var(--car);color:var(--cream)}
+.h.next{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
+.t{display:grid;place-items:center end;padding-right:4px;font-size:11px;font-weight:700;color:var(--soft)}
+.c{display:grid;place-items:center;text-align:center;padding:2px 3px;border-radius:9px;background:var(--dot);color:var(--ink);text-decoration:none;font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .12s,box-shadow .12s,filter .12s}
+a.c{cursor:pointer}
+a.c:hover{transform:translateY(-1px);box-shadow:0 2px 0 color-mix(in srgb,var(--car) 45%,transparent)}
+a.c:active{transform:translateY(0);box-shadow:none}
+.c.now{background:var(--car);color:var(--cream)}
+.c.free{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);font-weight:600}
+.c.flex{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);font-weight:700;font-size:11px}
+.c.flex.now{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
+.c.free.now{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
+.t.flex{font-style:italic}
+@media(min-height:260px){body{font-size:14px}.c{font-size:14px}.c.flex{font-size:12px}.t{font-size:12px}.h{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="g" id="g"></div>
+<script>
+{
+  // Classes by block (rows) and cycle day 1-6 (columns). "" = free block.
+  const ROWS = [
+    ["8:15",  ["Physics","ELA","GH","","Math","Math"]],
+    ["9:55",  ["Chem","PE","Physics","ELA","GH",""]],
+    ["flex",  ["Grad","MUN","Math","GSA","WASSU","Tech"]],
+    ["12:20", ["Math","Math","Chem","PE","Physics","ELA"]],
+    ["1:55",  ["GH","Phys tut","Math","Math","Chem","PE"]]
+  ];
+  // Paste a classroom link next to a class to make its buttons open it.
+  const LINKS = {
+    "Physics": "", "Phys tut": "", "Chem": "", "Math": "", "ELA": "", "GH": "", "PE": "",
+    "Grad": "", "MUN": "", "GSA": "", "WASSU": "", "Tech": ""
+  };
+
+  // Same cycle as the day counter.
+  const START = [2026, 12, 7], START_DAY = 2, LAST = [2027, 6, 29];
+  const CLOSED = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-02-12","2027-02-15","2027-03-22","2027-03-23","2027-03-24","2027-03-25","2027-03-26","2027-03-29","2027-03-30","2027-03-31","2027-04-01","2027-04-02","2027-05-24"];
+  const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const isSchool = d => d.getDay() > 0 && d.getDay() < 6 && !CLOSED.includes(key(d));
+  const mk = a => new Date(a[0], a[1] - 1, a[2]);
+  const start = mk(START), last = mk(LAST);
+  const cycleOn = target => { let n = 0; for (let d = new Date(start); d <= target; d.setDate(d.getDate() + 1)) if (isSchool(d)) n++; return ((START_DAY - 1 + n - 1) % 6) + 1; };
+
+  // Colours follow the day counter's settings (same site, so they share them).
+  const THEMES = {
+    yellow: [["#ffffff","#37352f","#787774","#cb912f","#ffffff","#fbf3db"], ["#191919","#d4d4d4","#9b9b9b","#ca9849","#ffffff","#564328"]],
+    orange: [["#ffffff","#37352f","#787774","#d9730d","#ffffff","#fbecdd"], ["#191919","#d4d4d4","#9b9b9b","#c77d48","#ffffff","#5c3b23"]],
+    red: [["#ffffff","#37352f","#787774","#d44c47","#ffffff","#fdebec"], ["#191919","#d4d4d4","#9b9b9b","#df5452","#ffffff","#522e2a"]],
+    pink: [["#ffffff","#37352f","#787774","#c14c8a","#ffffff","#f9eef3"], ["#191919","#d4d4d4","#9b9b9b","#d15796","#ffffff","#4e2c3c"]],
+    purple: [["#ffffff","#37352f","#787774","#9065b0","#ffffff","#f6f3f9"], ["#191919","#d4d4d4","#9b9b9b","#9d68d3","#ffffff","#3c2d49"]],
+    blue: [["#ffffff","#37352f","#787774","#337ea9","#ffffff","#e7f3f8"], ["#191919","#d4d4d4","#9b9b9b","#379ad3","#ffffff","#143a4e"]],
+    green: [["#ffffff","#37352f","#787774","#448361","#ffffff","#edf3ec"], ["#191919","#d4d4d4","#9b9b9b","#529e72","#ffffff","#243d30"]],
+    brown: [["#ffffff","#37352f","#787774","#9f6b53","#ffffff","#f4eeee"], ["#191919","#d4d4d4","#9b9b9b","#ba856f","#ffffff","#4a3228"]],
+    gray: [["#ffffff","#37352f","#787774","#787774","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#9b9b9b","#ffffff","#2f2f2f"]],
+    plain: [["#ffffff","#37352f","#787774","#37352f","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#d4d4d4","#191919","#2f2f2f"]]
+  };
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const paint = () => {
+    const mode = get("sd-mode") || "auto", name = THEMES[get("sd-theme")] ? get("sd-theme") : "yellow";
+    const dk = mode === "dark" || (mode === "auto" && !!(mq && mq.matches));
+    document.documentElement.classList.toggle("dark", dk);
+    ["--bg","--ink","--soft","--car","--cream","--dot"].forEach((v, i) => document.documentElement.style.setProperty(v, THEMES[name][dk ? 1 : 0][i]));
+  };
+  if (mq) (mq.addEventListener ? mq.addEventListener("change", paint) : mq.addListener(paint));
+  addEventListener("storage", paint);
+  paint();
+
+  const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const render = () => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let col = 0, cls = "now";
+    if (today <= last) {
+      if (isSchool(today) && today >= start) col = cycleOn(today);
+      else { const d = new Date(Math.max(today, start)); while (!isSchool(d)) d.setDate(d.getDate() + 1); col = d <= last ? cycleOn(d) : 0; cls = "next"; }
+    }
+    let h = '<div></div>';
+    for (let i = 1; i <= 6; i++) h += '<div class="h' + (i === col ? " " + cls : "") + '"' + (i === col ? ' title="' + (cls === "now" ? "today" : "next school day") + '"' : "") + '>' + i + '</div>';
+    ROWS.forEach(([time, days]) => {
+      const flex = time === "flex";
+      h += '<div class="t' + (flex ? " flex" : "") + '">' + time + '</div>';
+      days.forEach((name, i) => {
+        const on = i + 1 === col && cls === "now";
+        const k = "c" + (flex ? " flex" : "") + (!name ? " free" : "") + (on ? " now" : "");
+        const url = name && LINKS[name];
+        h += url
+          ? '<a class="' + k + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="Open ' + esc(name) + '">' + esc(name) + '</a>'
+          : '<div class="' + k + '">' + (name ? esc(name) : "free") + '</div>';
+      });
+    });
+    document.getElementById("g").innerHTML = h;
+  };
+  render();
+  setInterval(render, 60 * 1000);
+}
+</script>
+</body>
+</html>

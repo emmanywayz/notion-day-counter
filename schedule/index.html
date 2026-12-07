@@ -161,10 +161,10 @@ a.c:active{transform:translateY(0);box-shadow:none}
         const on = i + 1 === col && cls === "now";
         const k = "c" + (flex ? " flex" : "") + (!name ? " free" : "") + (on ? " now" : "");
         const url = !name ? "" : (e && e.u ? e.u : LINKS[name] || "");
-        if (editing) { h += '<div class="' + k + '" data-r="' + r + '" data-i="' + i + '">' + (name ? esc(name) : "free") + '</div>'; return; }
+        if (editing) { h += '<div class="' + k + '" data-r="' + r + '" data-i="' + i + '">' + (name ? esc(name) : "") + '</div>'; return; }
         h += url
           ? '<a class="' + k + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="Open ' + esc(name) + '">' + esc(name) + '</a>'
-          : '<div class="' + k + '">' + (name ? esc(name) : "free") + '</div>';
+          : '<div class="' + k + '">' + (name ? esc(name) : "") + '</div>';
       });
     });
     document.getElementById("g").innerHTML = h;

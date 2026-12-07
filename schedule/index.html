@@ -34,6 +34,16 @@ a.c:active{transform:translateY(0);box-shadow:none}
 .g.editing .c{cursor:pointer;outline:1.5px dashed color-mix(in srgb,var(--car) 70%,transparent);outline-offset:-1.5px}
 .g.editing .c:hover{filter:brightness(.96)}
 .c i{font-style:normal;font-size:.8em;opacity:.7}
+.set{position:fixed;inset:6px;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.14);padding:8px 10px;display:none;flex-direction:column;justify-content:center;gap:9px;font-size:12px;z-index:4}
+.set.open{display:flex}
+.set .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw.cur{border-color:var(--ink)}
+.seg{display:flex;background:var(--dot);border-radius:8px;padding:2px}
+.seg button{font:800 11px Nunito,system-ui,sans-serif;color:var(--soft);background:transparent;border:0;border-radius:6px;padding:3px 7px;cursor:pointer}
+.seg button.cur{background:var(--bg);color:var(--ink)}
+.btn{font:800 12px Nunito,ui-rounded,system-ui,sans-serif;border:0;border-radius:8px;padding:5px 10px;cursor:pointer;background:var(--dot);color:var(--ink)}
+.btn.x{background:var(--car);color:var(--cream);margin-left:auto}
 .ed{position:fixed;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:5}
 .ed.open{display:grid}
 .ed form{background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 6px 24px rgba(0,0,0,.12);padding:10px 12px;width:min(300px,92vw);display:grid;gap:6px}
@@ -49,6 +59,11 @@ a.c:active{transform:translateY(0);box-shadow:none}
 </head>
 <body>
 <div class="g" id="g"></div>
+<div class="set" id="set">
+  <div class="row"><span id="sws" class="row"></span></div>
+  <div class="row"><div class="seg" id="seg"><button data-m="auto">Auto</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+    <button class="btn" id="goedit">✎ Edit blocks</button><button class="btn x" id="done">Done</button></div>
+</div>
 <div class="ed" id="ed"><form id="edf" autocomplete="off">
   <b id="edw"></b>
   <input id="edn" placeholder="Class name (leave empty for free)">
@@ -102,14 +117,20 @@ a.c:active{transform:translateY(0);box-shadow:none}
     gray: [["#ffffff","#37352f","#787774","#787774","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#9b9b9b","#ffffff","#2f2f2f"]],
     plain: [["#ffffff","#37352f","#787774","#37352f","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#d4d4d4","#191919","#2f2f2f"]]
   };
-  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const mem = {};
+  const get = k => { try { const v = localStorage.getItem(k); if (v != null) return v; } catch (e) {} return k in mem ? mem[k] : null; };
+  const put = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} };
   // Your own changes to single blocks, kept on this device: {"row-col": {n: name, u: link}}
   let edits = {}; try { edits = JSON.parse(get("sch-edits") || "{}") || {}; } catch (e) {}
   let editing = false;
   const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  // Its own colour and light/dark choice; until one is picked it uses the day counter's.
+  const theme = () => { const n = get("sch-theme") || get("sd-theme"); return THEMES[n] ? n : "yellow"; };
+  const modeOf = () => get("sch-mode") || get("sd-mode") || "auto";
   const paint = () => {
-    const mode = get("sd-mode") || "auto", name = THEMES[get("sd-theme")] ? get("sd-theme") : "yellow";
+    const mode = modeOf(), name = theme();
+    document.querySelectorAll(".sw").forEach(b => b.classList.toggle("cur", b.dataset.c === name));
+    document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("cur", b.dataset.m === mode));
     const dk = mode === "dark" || (mode === "auto" && !!(mq && mq.matches));
     document.documentElement.classList.toggle("dark", dk);
     ["--bg","--ink","--soft","--car","--cream","--dot"].forEach((v, i) => document.documentElement.style.setProperty(v, THEMES[name][dk ? 1 : 0][i]));
@@ -126,7 +147,7 @@ a.c:active{transform:translateY(0);box-shadow:none}
       if (isSchool(today) && today >= start) col = cycleOn(today);
       else { const d = new Date(Math.max(today, start)); while (!isSchool(d)) d.setDate(d.getDate() + 1); col = d <= last ? cycleOn(d) : 0; cls = "next"; }
     }
-    let h = '<button class="pen' + (editing ? " on" : "") + '" id="pen" title="' + (editing ? "Done editing" : "Edit names and links") + '">' + (editing ? "✓" : "✎") + '</button>';
+    let h = '<button class="pen' + (editing ? " on" : "") + '" id="pen" title="' + (editing ? "Done editing" : "Colours and editing") + '">' + (editing ? "✓" : "⚙︎") + '</button>';
     for (let i = 1; i <= 6; i++) h += '<div class="h' + (i === col ? " " + cls : "") + '"' + (i === col ? ' title="' + (cls === "now" ? "today" : "next school day") + '"' : "") + '>' + i + '</div>';
     ROWS.forEach(([time, days], r) => {
       const flex = time === "lunch";
@@ -148,7 +169,7 @@ a.c:active{transform:translateY(0);box-shadow:none}
   let at = null;
   const close = () => { $("ed").classList.remove("open"); at = null; };
   $("g").addEventListener("click", ev => {
-    if (ev.target.closest("#pen")) { editing = !editing; $("g").classList.toggle("editing", editing); render(); return; }
+    if (ev.target.closest("#pen")) { if (editing) { editing = false; $("g").classList.remove("editing"); render(); } else $("set").classList.add("open"); return; }
     const c = editing && ev.target.closest(".c[data-r]"); if (!c) return;
     const r = +c.dataset.r, i = +c.dataset.i, e = edits[r + "-" + i], orig = ROWS[r][1][i];
     at = r + "-" + i;
@@ -167,7 +188,13 @@ a.c:active{transform:translateY(0);box-shadow:none}
   $("edr").addEventListener("click", () => { if (at) delete edits[at]; save(); });
   $("edx").addEventListener("click", close);
   $("ed").addEventListener("click", ev => { if (ev.target === $("ed")) close(); });
-  addEventListener("keydown", ev => { if (ev.key === "Escape") close(); });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") { close(); $("set").classList.remove("open"); } });
+  $("sws").innerHTML = Object.keys(THEMES).map(n => '<button class="sw" data-c="' + n + '" title="' + n + '" style="background:linear-gradient(135deg,' + THEMES[n][0][5] + ' 50%,' + THEMES[n][0][3] + ' 50%)"></button>').join("");
+  $("sws").addEventListener("click", ev => { const b = ev.target.closest(".sw"); if (b) { put("sch-theme", b.dataset.c); paint(); } });
+  $("seg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) { put("sch-mode", b.dataset.m); paint(); } });
+  $("done").addEventListener("click", () => $("set").classList.remove("open"));
+  $("goedit").addEventListener("click", () => { $("set").classList.remove("open"); editing = true; $("g").classList.add("editing"); render(); });
+  paint();
   addEventListener("storage", ev => { if (ev.key === "sch-edits") { try { edits = JSON.parse(ev.newValue || "{}") || {}; } catch (e) {} render(); } });
   render();
   setInterval(() => { if (!editing) render(); }, 60 * 1000);

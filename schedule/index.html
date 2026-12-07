@@ -18,7 +18,7 @@ body{color:var(--ink);font:700 13px/1.2 Nunito,ui-rounded,system-ui,sans-serif;p
 .h.now{background:var(--car);color:var(--cream)}
 .h.next{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
 .t{display:grid;place-items:center end;padding-right:4px;font-size:11px;font-weight:700;color:var(--soft)}
-.c{display:grid;place-items:center;text-align:center;padding:2px 3px;border-radius:9px;background:var(--dot);color:var(--ink);text-decoration:none;font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .12s,box-shadow .12s,filter .12s}
+.c{display:grid;place-items:center;text-align:center;padding:2px 3px;border-radius:9px;background:var(--dot);color:var(--ink);text-decoration:none;font-weight:800;font-size:11.5px;letter-spacing:.01em;line-height:1.1;overflow:hidden;transition:transform .12s,box-shadow .12s,filter .12s}
 a.c{cursor:pointer}
 a.c:hover{transform:translateY(-1px);box-shadow:0 2px 0 color-mix(in srgb,var(--car) 45%,transparent)}
 a.c:active{transform:translateY(0);box-shadow:none}
@@ -28,7 +28,7 @@ a.c:active{transform:translateY(0);box-shadow:none}
 .c.flex.now{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
 .c.free.now{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
 .t.flex{font-style:italic}
-@media(min-height:260px){body{font-size:14px}.c{font-size:14px}.c.flex{font-size:12px}.t{font-size:12px}.h{font-size:15px}}
+@media(min-height:260px){.c{font-size:13px}.c.flex{font-size:11.5px}.t{font-size:12px}.h{font-size:15px}}
 </style>
 </head>
 <body>
@@ -37,24 +37,24 @@ a.c:active{transform:translateY(0);box-shadow:none}
 {
   // Classes by block (rows) and cycle day 1-6 (columns). "" = free block.
   const ROWS = [
-    ["8:15",  ["Physics","ELA","GH","","Math","Math"]],
-    ["9:55",  ["Chem","PE","Physics","ELA","GH",""]],
-    ["flex",  ["Grad","MUN","Math","GSA","WASSU","Tech"]],
-    ["12:20", ["Math","Math","Chem","PE","Physics","ELA"]],
-    ["1:55",  ["GH","Phys tut","Math","Math","Chem","PE"]]
+    ["8:15",   ["PHYSICS","ELA","GH","","MATH","MATH"]],
+    ["9:55",  ["CHEM","PE","PHYSICS","ELA","GH",""]],
+    ["flex",        ["GRAD","MUN","MATH","GSA","WASSU","TECH"]],
+    ["12:20",  ["MATH","MATH","CHEM","PE","PHYSICS","ELA"]],
+    ["1:55",   ["GH","PHYS TUT","MATH","MATH","CHEM","PE"]]
   ];
   // Paste a classroom link next to a class to make its buttons open it.
   const LINKS = {
-    "Physics": "https://classroom.google.com/c/ODc1NTQ4NDIyNDI3",
-    "Phys tut": "https://classroom.google.com/c/ODc1NTQ4NDIyNDI3",
-    "Chem": "https://classroom.google.com/c/ODU1MTc5NjY3NDcz",
-    "Math": "https://classroom.google.com/c/ODc1NjQxNzE4MTQw",
+    "PHYSICS": "https://classroom.google.com/c/ODc1NTQ4NDIyNDI3",
+    "PHYS TUT": "https://classroom.google.com/c/ODc1NTQ4NDIyNDI3",
+    "CHEM": "https://classroom.google.com/c/ODU1MTc5NjY3NDcz",
+    "MATH": "https://classroom.google.com/c/ODc1NjQxNzE4MTQw",
     "ELA": "https://classroom.google.com/c/ODU2MDc2Mjk4NzM3",
     "GH": "https://classroom.google.com/c/ODU2MDEyNDE1NjIy",
     "PE": "https://classroom.google.com/c/ODc1NjQ1NTU2OTQy",
-    "Grad": "https://classroom.google.com/c/ODc4MjU4MzE4NDMw",
+    "GRAD": "https://classroom.google.com/c/ODc4MjU4MzE4NDMw",
     "WASSU": "https://classroom.google.com/c/ODc1NTU4NjUyNjI0",
-    "Tech": "https://classroom.google.com/c/ODc2NDk2MzcwOTM3",
+    "TECH": "https://classroom.google.com/c/ODc2NDk2MzcwOTM3",
     "MUN": "", "GSA": ""
   };
 

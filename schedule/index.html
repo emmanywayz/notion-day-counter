@@ -28,18 +28,40 @@ a.c:active{transform:translateY(0);box-shadow:none}
 .c.flex.now{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
 .c.free.now{box-shadow:inset 0 0 0 1.5px var(--car);color:var(--car)}
 .t.flex{font-style:italic}
+.pen{display:grid;place-items:center;border:0;background:none;color:var(--soft);font:inherit;font-size:13px;cursor:pointer;border-radius:8px;opacity:.5;padding:0}
+.pen:hover,.pen.on{opacity:1;color:var(--car)}
+.pen.on{box-shadow:inset 0 0 0 1.5px var(--car)}
+.g.editing .c{cursor:pointer;outline:1.5px dashed color-mix(in srgb,var(--car) 70%,transparent);outline-offset:-1.5px}
+.g.editing .c:hover{filter:brightness(.96)}
+.c i{font-style:normal;font-size:.8em;opacity:.7}
+.ed{position:fixed;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:5}
+.ed.open{display:grid}
+.ed form{background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 6px 24px rgba(0,0,0,.12);padding:10px 12px;width:min(300px,92vw);display:grid;gap:6px}
+.ed b{font-size:12px;color:var(--soft);font-weight:800}
+.ed input{font:600 13px Nunito,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--dot);border:0;border-radius:8px;padding:6px 8px;width:100%;outline:none}
+.ed input:focus{box-shadow:inset 0 0 0 1.5px var(--car)}
+.ed .row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.ed button{font:800 12px Nunito,ui-rounded,system-ui,sans-serif;border:0;border-radius:8px;padding:5px 10px;cursor:pointer;background:var(--dot);color:var(--ink)}
+.ed button.go{background:var(--car);color:var(--cream)}
+.ed button.lo{background:none;color:var(--soft);margin-right:auto}
 @media(min-height:260px){.c{font-size:13px}.c.flex{font-size:11.5px}.t{font-size:12px}.h{font-size:15px}}
 </style>
 </head>
 <body>
 <div class="g" id="g"></div>
+<div class="ed" id="ed"><form id="edf" autocomplete="off">
+  <b id="edw"></b>
+  <input id="edn" placeholder="Class name (leave empty for free)">
+  <input id="edu" placeholder="Classroom link (optional)">
+  <div class="row"><button type="button" class="lo" id="edr">Reset</button><button type="button" id="edx">Cancel</button><button type="submit" class="go">Save</button></div>
+</form></div>
 <script>
 {
   // Classes by block (rows) and cycle day 1-6 (columns). "" = free block.
   const ROWS = [
     ["8:15",   ["PHYSICS","ELA","GH","","MATH","MATH"]],
     ["9:55",  ["CHEM","PE","PHYSICS","ELA","GH",""]],
-    ["flex",        ["GRAD","MUN","MATH","GSA","WASSU","TECH"]],
+    ["lunch",       ["GRAD","MUN","MATH","GSA","WASSU","TECH"]],
     ["12:20",  ["MATH","MATH","CHEM","PE","PHYSICS","ELA"]],
     ["1:55",   ["GH","PHYS TUT","MATH","MATH","CHEM","PE"]]
   ];
@@ -81,6 +103,10 @@ a.c:active{transform:translateY(0);box-shadow:none}
     plain: [["#ffffff","#37352f","#787774","#37352f","#ffffff","#f1f1ef"], ["#191919","#d4d4d4","#9b9b9b","#d4d4d4","#191919","#2f2f2f"]]
   };
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  // Your own changes to single blocks, kept on this device: {"row-col": {n: name, u: link}}
+  let edits = {}; try { edits = JSON.parse(get("sch-edits") || "{}") || {}; } catch (e) {}
+  let editing = false;
   const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   const paint = () => {
     const mode = get("sd-mode") || "auto", name = THEMES[get("sd-theme")] ? get("sd-theme") : "yellow";
@@ -100,15 +126,17 @@ a.c:active{transform:translateY(0);box-shadow:none}
       if (isSchool(today) && today >= start) col = cycleOn(today);
       else { const d = new Date(Math.max(today, start)); while (!isSchool(d)) d.setDate(d.getDate() + 1); col = d <= last ? cycleOn(d) : 0; cls = "next"; }
     }
-    let h = '<div></div>';
+    let h = '<button class="pen' + (editing ? " on" : "") + '" id="pen" title="' + (editing ? "Done editing" : "Edit names and links") + '">' + (editing ? "✓" : "✎") + '</button>';
     for (let i = 1; i <= 6; i++) h += '<div class="h' + (i === col ? " " + cls : "") + '"' + (i === col ? ' title="' + (cls === "now" ? "today" : "next school day") + '"' : "") + '>' + i + '</div>';
-    ROWS.forEach(([time, days]) => {
-      const flex = time === "flex";
+    ROWS.forEach(([time, days], r) => {
+      const flex = time === "lunch";
       h += '<div class="t' + (flex ? " flex" : "") + '">' + time + '</div>';
-      days.forEach((name, i) => {
+      days.forEach((orig, i) => {
+        const e = edits[r + "-" + i], name = e ? e.n : orig;
         const on = i + 1 === col && cls === "now";
         const k = "c" + (flex ? " flex" : "") + (!name ? " free" : "") + (on ? " now" : "");
-        const url = name && LINKS[name];
+        const url = !name ? "" : (e && e.u ? e.u : LINKS[name] || "");
+        if (editing) { h += '<div class="' + k + '" data-r="' + r + '" data-i="' + i + '">' + (name ? esc(name) : "free") + '</div>'; return; }
         h += url
           ? '<a class="' + k + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="Open ' + esc(name) + '">' + esc(name) + '</a>'
           : '<div class="' + k + '">' + (name ? esc(name) : "free") + '</div>';
@@ -116,8 +144,33 @@ a.c:active{transform:translateY(0);box-shadow:none}
     });
     document.getElementById("g").innerHTML = h;
   };
+  const $ = id => document.getElementById(id);
+  let at = null;
+  const close = () => { $("ed").classList.remove("open"); at = null; };
+  $("g").addEventListener("click", ev => {
+    if (ev.target.closest("#pen")) { editing = !editing; $("g").classList.toggle("editing", editing); render(); return; }
+    const c = editing && ev.target.closest(".c[data-r]"); if (!c) return;
+    const r = +c.dataset.r, i = +c.dataset.i, e = edits[r + "-" + i], orig = ROWS[r][1][i];
+    at = r + "-" + i;
+    $("edw").textContent = "Day " + (i + 1) + " · " + ROWS[r][0];
+    $("edn").value = e ? e.n : orig;
+    $("edu").value = e ? (e.u || "") : (orig && LINKS[orig]) || "";
+    $("ed").classList.add("open"); $("edn").focus(); $("edn").select();
+  });
+  const save = () => { put("sch-edits", JSON.stringify(edits)); render(); close(); };
+  $("edf").addEventListener("submit", ev => {
+    ev.preventDefault(); if (!at) return;
+    const n = $("edn").value.trim(), u = $("edu").value.trim();
+    edits[at] = { n: n, u: /^https?:\/\//i.test(u) ? u : "" };
+    save();
+  });
+  $("edr").addEventListener("click", () => { if (at) delete edits[at]; save(); });
+  $("edx").addEventListener("click", close);
+  $("ed").addEventListener("click", ev => { if (ev.target === $("ed")) close(); });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") close(); });
+  addEventListener("storage", ev => { if (ev.key === "sch-edits") { try { edits = JSON.parse(ev.newValue || "{}") || {}; } catch (e) {} render(); } });
   render();
-  setInterval(render, 60 * 1000);
+  setInterval(() => { if (!editing) render(); }, 60 * 1000);
 }
 </script>
 </body>
